@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ID Image Viewer</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      overflow:hidden;
+      background:#0f172a;
+    }
+
+    /* SPLASH SCREEN */
+
+    #splash{
+      position:fixed;
+      inset:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      background:
+      linear-gradient(135deg,#4f46e5,#9333ea,#06b6d4);
+      z-index:9999;
+      animation:fadeOut 1s ease forwards;
+      animation-delay:3s;
+    }
+
+    /* LOGO */
+
+    .logo{
+      width:110px;
+      height:110px;
+      border-radius:30px;
+      background:rgba(255,255,255,0.15);
+      backdrop-filter:blur(10px);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      font-size:2.4rem;
+      font-weight:bold;
+      letter-spacing:2px;
+      box-shadow:0 0 30px rgba(255,255,255,0.25);
+      animation:float 2s infinite ease-in-out;
+    }
+
+    .app-name{
+      color:white;
+      margin-top:20px;
+      font-size:2.5rem;
+      font-weight:bold;
+      text-shadow:0 0 20px rgba(255,255,255,0.5);
+    }
+
+    .loading{
+      margin-top:10px;
+      color:white;
+      opacity:0.85;
+      letter-spacing:1px;
+    }
+
+    @keyframes float{
+      0%{
+        transform:translateY(0px);
+      }
+      50%{
+        transform:translateY(-10px);
+      }
+      100%{
+        transform:translateY(0px);
+      }
+    }
+
+    @keyframes fadeOut{
+      to{
+        opacity:0;
+        visibility:hidden;
+      }
+    }
+
+    /* MAIN APP */
+
+    .app{
+      width:100%;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      background:
+      radial-gradient(circle at top left,#7c3aed,transparent 30%),
+      radial-gradient(circle at bottom right,#06b6d4,transparent 30%),
+      linear-gradient(135deg,#111827,#1e293b);
+    }
+
+    .card{
+      width:100%;
+      max-width:420px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.15);
+      backdrop-filter:blur(15px);
+      border-radius:30px;
+      padding:30px;
+      text-align:center;
+      box-shadow:0 10px 40px rgba(0,0,0,0.45);
+      animation:slideUp 1s ease;
+    }
+
+    @keyframes slideUp{
+      from{
+        opacity:0;
+        transform:translateY(40px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .title{
+      color:white;
+      font-size:2rem;
+      font-weight:bold;
+      margin-bottom:10px;
+    }
+
+    .subtitle{
+      color:#cbd5e1;
+      margin-bottom:25px;
+      font-size:14px;
+    }
+
+    input{
+      width:100%;
+      padding:15px;
+      border:none;
+      outline:none;
+      border-radius:15px;
+      background:rgba(255,255,255,0.12);
+      color:white;
+      font-size:16px;
+      transition:0.3s;
+      margin-bottom:15px;
+    }
+
+    input::placeholder{
+      color:#d1d5db;
+    }
+
+    input:focus{
+      transform:scale(1.03);
+      box-shadow:0 0 15px #8b5cf6;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:15px;
+      background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+      color:white;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      transform:translateY(-2px) scale(1.02);
+      box-shadow:0 0 20px rgba(139,92,246,0.7);
+    }
+
+    .error{
+      margin-top:15px;
+      color:#f87171;
+      font-weight:bold;
+    }
+
+    /* POPUP IMAGE */
+
+    .popup{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.75);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:99999;
+      padding:20px;
+      animation:fadeIn 0.3s ease;
+    }
+
+    .popup-content{
+      position:relative;
+      width:90%;
+      max-width:700px;
+      animation:zoomIn 0.4s ease;
+    }
+
+    .popup-content img{
+      width:100%;
+      border-radius:40px;
+      box-shadow:0 0 40px rgba(0,0,0,0.5);
+      border:3px solid rgba(255,255,255,0.2);
+    }
+
+    .close-btn{
+      position:absolute;
+      top:-15px;
+      right:-15px;
+      width:45px;
+      height:45px;
+      border-radius:50%;
+      border:none;
+      background:white;
+      color:black;
+      font-size:22px;
+      cursor:pointer;
+      font-weight:bold;
+      box-shadow:0 0 15px rgba(0,0,0,0.3);
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+      }
+      to{
+        opacity:1;
+      }
+    }
+
+    @keyframes zoomIn{
+      from{
+        transform:scale(0.7);
+        opacity:0;
+      }
+      to{
+        transform:scale(1);
+        opacity:1;
+      }
+    }
+
+    @media(max-width:500px){
+
+      .card{
+        padding:22px;
+      }
+
+      .title{
+        font-size:1.7rem;
+      }
+
+      .logo{
+        width:90px;
+        height:90px;
+        font-size:2rem;
+      }
+
+      .app-name{
+        font-size:2rem;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- SPLASH SCREEN -->
+
+  <div id="splash">
+
+    <div class="logo">
+      MXK
+    </div>
+
+    <div class="app-name">
+      group of company
+    </div>
+
+    <div class="loading">
+      Loading Experience...
+    </div>
+
+  </div>
+
+  <!-- MAIN APP -->
+
+  <div class="app">
+
+    <div class="card">
+
+      <div class="title">
+        ID Image Viewer
+      </div>
+
+      <div class="subtitle">
+        Enter ID to view image
+      </div>
+
+      <input type="text" id="idInput" placeholder="Enter ID Number">
+
+      <button onclick="showImage()">
+        Show Image
+      </button>
+
+      <div id="message"></div>
+
+    </div>
+
+  </div>
+
+  <!-- IMAGE POPUP -->
+
+  <div class="popup" id="popup">
+
+    <div class="popup-content">
+
+      <button class="" onclick="closePopup()">
+        ×
+      </button>
+
+      <img id="popupImage" src="" alt="Image">
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // IMAGE DATABASE
+
+    const imageDatabase = {
+
+  "236489x000":"https://i.postimg.cc/ZqGzBJ3c/file-000000008be07208b1fbc8ca73357e2d.png",
+
+  "236489x001"
+  :"https://i.postimg.cc/sDD9W730/file-00000000bd7c7207add35e0bba994d30.png",
+
+  "236489x002":"https://i.postimg.cc/hjtPsDhD/file-000000008bcc72079a9987f3d26be4de.png",
+
+  "236489a021":"https://picsum.photos/id/1062/900/600"
+
+};
+
+    function showImage(){
+
+      const input = document.getElementById("idInput").value.trim();
+
+      const message = document.getElementById("message");
+
+      const popup = document.getElementById("popup");
+
+      const popupImage = document.getElementById("popupImage");
+
+      if(imageDatabase[input]){
+
+        popupImage.src = imageDatabase[input];
+
+        popup.style.display = "flex";
+
+        message.innerHTML = "";
+
+      }
+
+      else{
+
+        message.innerHTML = `
+          <div class="error">
+            Invalid ID ❌
+          </div>
+        `;
+      }
+    }
+
+    function closePopup(){
+
+      document.getElementById("popup").style.display = "none";
+
+    }
+
+    // CLOSE POPUP WHEN CLICK OUTSIDE
+
+    window.onclick = function(e){
+
+      const popup = document.getElementById("popup");
+
+      if(e.target == popup){
+
+        popup.style.display = "none";
+
+      }
+    }
+
+  </script>
+
+</body>
+</html>
